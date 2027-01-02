@@ -39,7 +39,7 @@ Open a change where you'd normally edit it.
 
 Louder often sounds better, so offer to match the two levels, and say when that's on. Leave it off when the change being judged is the level itself.
 
-We can try this before building any of it. Export both songs as WAV files with `app.bounce.main`, and switch between them in step. At the same tempo, with the same bars, they line up.
+We can try this before building any of it. Export both songs as WAV files with `app.bounce.main`, and switch between them in step. At the same tempo, with the same bars, they line up. That compares whole versions. To judge a single edit, use the [exports described below](#next-design-pass).
 
 ## Combine
 
@@ -62,32 +62,43 @@ On paper, try both layouts with the last two bars of the chorus looping. The fil
 **Four panes** make it easy to trace each edit back to the shared start.
 
 ```text
-             Yours          Shared start      Theirs
-Bass         New line       Original          Original
-Drums        No fill        No fill           Two hits at 24
-Reverb       15%            20%               35%
-------------------------------------------------------------
-Result       New line       Two hits at 24    15% · undecided
+               Yours       Shared start   Theirs           Result
+Bass           New line    Original       Original         New line
+Drums, bar 24  No fill     No fill        Two hits         Two hits
+Piano reverb   15%         20%            35%              15% · undecided
 ```
 
 **Two panes** leave room to open the selected change in the piano roll or rack. Keep the result in place and let the player switch the reference on the left.
 
 ```text
-Loop 23–24       Listen to [Yours] [Result]       Full mix
-Reference        [Yours ▾]          Result · playing
-Bass              New line          New line
-Drums             No fill           + Two hits at 24
-Piano reverb      15%                 15% · undecided
+Loop 23–24        Full mix              Playing: Result
+Reference         [Yours ▾]             Result
+Bass              New line              New line
+Drums, bar 24     No fill               + Two hits
+Piano reverb      15%                   15% · undecided
 
-Selected          Drums · bar 24      [Bypass fill]
-                  [Previous change]   [Next change]
+Selected          Drums · bar 24        [With this change | Without]
+                  [Previous change]     [Next change]
+More              Listen to a whole version: [Yours] [Shared start] [Theirs]
 ```
 
-1. Select the fill. Switch between **Yours** and **Result**. Both play your bass and 15% reverb. Only the two hits change. Switching to **Theirs** would also change the bass and reverb, making it hard to judge the fill.
+1. Select the fill and switch between **With this change** and **Without**. Only the two hits come and go. Your bass and the 15% reverb stay.
 2. Select **Next change**. Keep the loop running. In the rack, offer **Yours 15%**, **Shared start 20%**, **Theirs 35%** and a knob. Try 25% while the new bass and fill keep playing. Mark the choice resolved only when the player confirms it.
-3. Return to the drums. **Bypass fill** now matters. It lets you check the fill again at 25% without losing the reverb choice. Switching back to **Yours** would reset what you hear to 15%.
+3. Return to the drums and switch the fill off and on again. The reverb stays at 25%, so you hear the fill in the mix you've just made.
 
-The key listening test is whether the player can hear **just the selected edit in the current result**. Keep bypass temporary and separate from rejecting an edit. If a change depends on others, name the group that will switch together.
+The key listening test is whether the player can hear **just the selected edit in the current result**. Switching to a whole version can't do that: **Yours** would also put the reverb back to 15%, and **Theirs** would change the bass too. Keep whole versions as a second way to listen, for questions such as “was the chorus better before?”
+
+**With this change** and **Without** follow a few rules:
+
+- **Without** plays the shared start for that one edit, and the current result for everything else. It's for edits that only one person made.
+- When both people changed the same thing, there's no single “without”. Offer the named versions, as with the reverb.
+- Until the player decides, the result plays **Yours** and marks the change as undecided. Something has to play, and your own version is the least surprising.
+- Listening isn't deciding. Switching a change off is temporary, and rejecting it is a separate action.
+- If a change depends on others, name the group that will switch together.
+
+An [agent's](#an-agent-as-a-collaborator) small changes can use the same control, with **Keep** and **Discard** beside it.
+
+This may also be the easier way to listen to build first. Switching one edit could use the commands that Osso already applies while a song plays, on a preview that stays out of the undo history. Switching whole songs in step needs more. Check what happens to notes and echoes that are still sounding at the switch.
 
 For a paper test, ask someone to point to what they'd press at each step and predict what they'd hear. Try both layouts before explaining the controls. Record where they lose track of which version is playing or mistake a preview for a decision.
 
@@ -108,7 +119,7 @@ If Osso ever works with an AI agent, it should go through this design, with no s
 
 This is an easier first case than two people. Osso makes the copy, so it knows the shared start exactly, and can include edits that aren't saved yet. The player can carry on working meanwhile, because their edits and the agent's are combined afterwards.
 
-Small requests need a short review. Ask for a fill in bar 24, and Osso should loop that bar in the mix, switch between before and after, and offer **Keep** or **Discard**. Open the full comparison when the changes are spread out, or when the player has changed the same part since.
+Small requests need a short review. Ask for a fill in bar 24, and Osso should loop that bar in the mix, switch between [with and without the change](#a-laptop-walkthrough), and offer **Keep** or **Discard**. Open the full comparison when the changes are spread out, or when the player has changed the same part since.
 
 Label the changes as the agent's. Show everything that changed, including anything the player didn't ask for.
 
