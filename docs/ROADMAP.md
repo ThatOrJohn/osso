@@ -159,13 +159,15 @@ Knobs on a controller can move knobs in Osso. Its pads and buttons can't launch 
 
 ### Work with an agent
 
-Ask an AI agent of your own choosing to change a song, such as "make the drums busier in bar 8", over the Model Context Protocol (MCP). Osso includes no AI and sends nothing anywhere itself. Added on 2026-12-28, and looked into on 2027-01-01. Nothing is built.
+Ask an AI agent of your own choosing to change a song, such as "make the drums busier in bar 8", over the Model Context Protocol (MCP). Osso includes no AI and sends nothing anywhere itself. Added on 2026-12-28, looked into on 2027-01-01, and changed on 2027-01-02 so that the agent works on a copy, which the player reviews as they would [another person's](COLLABORATIVE-COMPOSITION.md#an-agent-as-a-collaborator). Nothing is built.
 
 - **[Core]** First, a command-line server that works on copies: read a song in musical terms, make checked edits, save the result as a new song and export a WAV. It never writes over a song, because an open one lives in the window and saving there would replace the agent's changes. If what comes out isn't musically useful, stop here.
   - Four tools to begin with: `read_song` for the tempo, key, tracks and which pattern plays in each bar; `read_bars` for one track's notes, by name and beat; `write_bars` to replace the notes in some bars of one track; and `save_copy` for the new song and its WAV.
   - To judge it, ask for about five things, such as a drum fill, a busier bar 8 and a bass line that follows the chords. Then listen, because the agent can't.
-- **[Core]** Then the open song. It needs a way into the running app that doesn't touch the audio thread. Each request becomes ordinary `Cmd`s in one undo step, and is refused during a recording or a capture. The window shows that an agent is connected and what it changed. Off until the player turns it on, reachable only from the same Mac, and with no access to files outside the song.
-  - The player may edit the song after the agent has read it. Refuse a request made from an older state of the song, and let the agent read it again.
+- **[Core]** Then compare two songs: list what changed in musical terms, and let the player hear both. It's useful without an agent too. The [collaboration draft](COLLABORATIVE-COMPOSITION.md#what-we-can-match-today) says what can be matched and where that goes wrong.
+- **[Core]** Then bring the agent's changes into the open song. Osso hands over a copy, unsaved edits included, and keeps another as the shared start. When the agent is done, the player hears the song with and without its changes, and keeps or discards them. What they keep becomes ordinary `Cmd`s in one undo step. The agent never connects to the running app, and can't reach files outside its copy.
+  - The player may have edited the song meanwhile. Combine the two where they touch different things, and ask where they touch the same one.
+  - Don't bring changes in during a recording or a capture.
   - Cmd-Z takes back the newest step, which may be the player's own. The window should make clear which step was the agent's.
 - **[Starter]** More tools, one at a time, for mixing, arranging and sound design, once the first few set the pattern.
 

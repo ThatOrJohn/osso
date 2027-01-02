@@ -15,10 +15,11 @@ That's the experience to judge the design by. It should also work alone, when yo
 Each step should be useful even if we stop there.
 
 1. **Compare two songs.** List what changed in musical terms, then let the player hear both. This helps anyone who uses Save As, and needs no shared start, no Git and no second person.
-2. **Combine two copies** that came from the same song, however they were sent: AirDrop, a shared folder or Git.
-3. **Git**, for people who already use it.
+2. **Review an agent's changes.** An [agent](#an-agent-as-a-collaborator) works on a copy, and the player brings what they like into the open song.
+3. **Combine two people's copies** of the same song, however they were sent: AirDrop, a shared folder or Git.
+4. **Git**, for people who already use it.
 
-Matching and describing changes is the hard part, and all three steps need it. An [agent](ROADMAP.md#work-with-an-agent) that edits songs needs it too, to show the player what it did. Start step 2 once people who swap songs have asked for it.
+Matching and describing changes is the hard part, and every step needs it. Step 2 depends on agents making changes worth keeping, which the [roadmap](ROADMAP.md#work-with-an-agent) tests first. Start step 3 once people who swap songs have asked for it. Neither has to wait for the other.
 
 Editing together live is out of scope. It needs networking, and passing a song back and forth may be enough.
 
@@ -50,7 +51,7 @@ When both versions share a known starting point, use it to explain who changed w
 | Drum fill at bar 24 | None | None | Two hits | Two hits |
 | Piano reverb | 15% | 20% | 35% | Choose or turn the knob |
 
-Show the three sources above the result. Link the playheads where the music lines up. Let the player audition each source and the result, undo a choice and save the result as a new version. Keep the sources intact.
+Show the three sources above the result. Link the playheads where the music lines up. Let the player audition each source and the result, undo a choice and keep the result. Leave the sources as they were. [Where the result goes](#where-git-fits) depends on what changed.
 
 Independent edits can go into the first preview automatically. A clean merge can still sound wrong. If one player changes the chords and another writes a melody, hearing them together is part of review.
 
@@ -64,6 +65,16 @@ Independent edits can go into the first preview automatically. A clean merge can
 | We each record into the same free slot. | Preserve both recordings. If the song is full, explain what needs room before applying anything. |
 | We each write something new in pattern 5 of the same track. | Keep both. Move one to a free pattern and update the bars that play it. A track has eight patterns, so say so if none is free. |
 | You remove the first effect in a rack. I turn a knob on the second. | Put my change on the effect I meant, which has moved up a slot. |
+
+## An agent as a collaborator
+
+If Osso ever works with an AI agent, it should go through this design, with no separate way in. The agent gets a copy of the song and the player reviews what comes back, as they would with a friend's copy. Nothing in the open song changes until the player accepts it.
+
+This is an easier first case than two people. Osso makes the copy, so it knows the shared start exactly, and can include edits that aren't saved yet. The player can carry on working meanwhile, because their edits and the agent's are combined afterwards.
+
+Small requests need a short review. Ask for a fill in bar 24, and Osso should loop that bar in the mix, switch between before and after, and offer **Keep** or **Discard**. Open the full comparison when the changes are spread out, or when the player has changed the same part since.
+
+Label the changes as the agent's. Show everything that changed, including anything the player didn't ask for.
 
 ## What we can match today
 
@@ -106,7 +117,9 @@ A few details of Osso matter here.
 
 - [Saving and recovery](GUIDE.md#saving-and-recovery) already distinguishes Save, Save As and crash recovery. Keep named versions explicit so recovery snapshots stay out of shared history. They live in `.recovery` inside the song, so Git has to ignore that folder.
 - A song folder travels with its sounds. Decide how to share large recordings while preserving that portability. Test a fresh checkout on another Mac and report missing sounds before auditioning. Make clear which takes would be uploaded, including any unused audio: a deleted clip's file stays in the song's `audio` folder. Git also keeps every recording ever committed, so a repository only grows.
-- The [engine and window](ARCHITECTURE.md) already apply song edits through commands. Compare saved songs, and write the combined one as a new song. Applying it to the open song as one undoable edit looks neater, but the list of sounds and the master's Audio Unit aren't changed by commands, so undo wouldn't cover them. `edit_all` also skips an edit that doesn't fit and carries on, which could leave half a merge.
+- The [engine and window](ARCHITECTURE.md) already apply song edits through commands. Where the combined song goes depends on what changed:
+  - **Into the open song, as one undo step**, when commands can make every change: notes, knobs, effects, automation and the arrangement. This suits an agent, since ten small requests shouldn't leave ten songs. `edit_all` skips an edit that doesn't fit and carries on, so try the whole set on a copy first, and apply all of it or none.
+  - **Into a new song**, when there are new sounds or the master's Audio Unit changed. Commands don't change those, so undo wouldn't cover them. It's also the safer choice for a large merge between two people.
 - Opening an older song brings it up to the current format. Do that to all three versions before comparing. If a copy came from a newer Osso, say that an update is needed.
 
 ## Next design pass
@@ -118,6 +131,7 @@ Questions still open, with where we lean:
 1. **How well does matching work on real songs?** Take two copies of a song, edit both by hand and write down what changed. Then see whether the rules under [What we can match today](#what-we-can-match-today) find the same list.
 2. **Two versions on screen, or four panes?** We lean towards two, with a way to reveal the shared start. Four piano rolls on a laptop leave little room to edit, and you can only listen to one version at a time. Try both with the same chorus.
 3. **What should switching do when tempos differ?** We lean towards carrying on from the same beat of the same bar, with each version at its own tempo. That keeps your place in the music and lets you hear the tempo change, which is itself one of the differences. Try it against waiting for the next bar.
-4. **Who wants this?** Ask two people to finish a song by sending the folder back and forth, and note where it hurts. That should decide whether combining comes next.
+4. **Who wants this?** Ask two people to finish a song by sending the folder back and forth, and note where it hurts. That should decide whether combining people's copies comes next.
+5. **How does an agent's copy get there and back?** The player could choose when to hand one over, and Osso could notice when the agent has finished. Work out where the copies live and when they're cleared away.
 
 Record decisions here with the example that convinced us. Keep alternatives open until we've tried them.
