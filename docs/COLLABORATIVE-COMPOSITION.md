@@ -51,9 +51,45 @@ When both versions share a known starting point, use it to explain who changed w
 | Drum fill at bar 24 | None | None | Two hits | Two hits |
 | Piano reverb | 15% | 20% | 35% | Choose or turn the knob |
 
-Show the three sources above the result. Link the playheads where the music lines up. Let the player audition each source and the result, undo a choice and keep the result. Leave the sources as they were. [Where the result goes](#where-git-fits) depends on what changed.
+Keep the three sources available alongside the result. Link the playheads where the music lines up. Let the player audition each source and the result, undo a choice and keep the result. Leave the sources as they were. [Where the result goes](#where-git-fits) depends on what changed.
 
 Independent edits can go into the first preview automatically. A clean merge can still sound wrong. If one player changes the chords and another writes a melody, hearing them together is part of review.
+
+### A laptop walkthrough
+
+On paper, try both layouts with the last two bars of the chorus looping. The fill uses a separate pattern here. The bass, drums and piano play together.
+
+**Four panes** make it easy to trace each edit back to the shared start.
+
+```text
+             Yours          Shared start      Theirs
+Bass         New line       Original          Original
+Drums        No fill        No fill           Two hits at 24
+Reverb       15%            20%               35%
+------------------------------------------------------------
+Result       New line       Two hits at 24    15% · undecided
+```
+
+**Two panes** leave room to open the selected change in the piano roll or rack. Keep the result in place and let the player switch the reference on the left.
+
+```text
+Loop 23–24       Listen to [Yours] [Result]       Full mix
+Reference        [Yours ▾]          Result · playing
+Bass              New line          New line
+Drums             No fill           + Two hits at 24
+Piano reverb      15%                 15% · undecided
+
+Selected          Drums · bar 24      [Bypass fill]
+                  [Previous change]   [Next change]
+```
+
+1. Select the fill. Switch between **Yours** and **Result**. Both play your bass and 15% reverb. Only the two hits change. Switching to **Theirs** would also change the bass and reverb, making it hard to judge the fill.
+2. Select **Next change**. Keep the loop running. In the rack, offer **Yours 15%**, **Shared start 20%**, **Theirs 35%** and a knob. Try 25% while the new bass and fill keep playing. Mark the choice resolved only when the player confirms it.
+3. Return to the drums. **Bypass fill** now matters. It lets you check the fill again at 25% without losing the reverb choice. Switching back to **Yours** would reset what you hear to 15%.
+
+The key listening test is whether the player can hear **just the selected edit in the current result**. Keep bypass temporary and separate from rejecting an edit. If a change depends on others, name the group that will switch together.
+
+For a paper test, ask someone to point to what they'd press at each step and predict what they'd hear. Try both layouts before explaining the controls. Record where they lose track of which version is playing or mistake a preview for a decision.
 
 ### Cases to try before trusting automatic merges
 
@@ -124,7 +160,7 @@ A few details of Osso matter here.
 
 ## Next design pass
 
-Try a paper walkthrough with two local copies of the listening test song. Sketch the arrangement comparison and the reverb choice on a laptop screen. Check whether a musician can find the fill and hear the combined chorus before introducing remote setup.
+Try the [laptop walkthrough](#a-laptop-walkthrough) with a musician. For a listening test without a merge tool, prepare the result by hand. Export it twice at 25% reverb, once with the fill and once without. The two source songs alone cannot demonstrate that comparison.
 
 Questions still open, with where we lean:
 
