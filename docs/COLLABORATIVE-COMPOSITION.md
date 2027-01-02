@@ -1,6 +1,6 @@
 # Collaborative composition
 
-**Working draft.** We're exploring how musicians could use Git to work on the same Osso song at different times. The examples below are proposals. Edit them in place as we learn what works.
+**Working draft.** We're exploring how musicians could work on the same Osso song at different times, with or without Git. The examples below are proposals. Edit them in place as we learn what works.
 
 ## The first listening test
 
@@ -9,6 +9,18 @@ Two people start with the same song. You rewrite the bass in the chorus. I add a
 Can you find my fill, hear it against your new bass, keep both parts and dial in a reverb level neither of us picked? Can you do it without leaving Osso or learning Git?
 
 That's the experience to judge the design by. It should also work alone, when you want to hear yesterday's bassline against today's mix.
+
+## What to build first
+
+Each step should be useful even if we stop there.
+
+1. **Compare two songs.** List what changed in musical terms, then let the player hear both. This helps anyone who uses Save As, and needs no shared start, no Git and no second person.
+2. **Combine two copies** that came from the same song, however they were sent: AirDrop, a shared folder or Git.
+3. **Git**, for people who already use it.
+
+Matching and describing changes is the hard part, and all three steps need it. An [agent](ROADMAP.md#work-with-an-agent) that edits songs needs it too, to show the player what it did. Start step 2 once people who swap songs have asked for it.
+
+Editing together live is out of scope. It needs networking, and passing a song back and forth may be enough.
 
 ## Compare
 
@@ -23,6 +35,10 @@ Open a change where you'd normally edit it.
 - For a recording, distinguish trimming a clip from replacing its source. Let the player listen to either take.
 
 **Listen in context.** Loop the chorus and switch versions at the same beat. Keep the full mix audible by default. Offer a way to isolate the changed tracks. If one version has an extra verse or a different tempo, show what will play next before switching. We still need to decide how to align those cases.
+
+Louder often sounds better, so offer to match the two levels, and say when that's on. Leave it off when the change being judged is the level itself.
+
+We can try this before building any of it. Export both songs as WAV files with `app.bounce.main`, and switch between them in step. At the same tempo, with the same bars, they line up.
 
 ## Combine
 
@@ -46,27 +62,62 @@ Independent edits can go into the first preview automatically. A clean merge can
 | You insert eight bars before the chorus. I edit the old bar 24. | Show where the edit would land. Ask if the destination is ambiguous. |
 | You delete a track. I edit its automation. | Offer to restore the track with my edit or keep the deletion. |
 | We each record into the same free slot. | Preserve both recordings. If the song is full, explain what needs room before applying anything. |
+| We each write something new in pattern 5 of the same track. | Keep both. Move one to a free pattern and update the bars that play it. A track has eight patterns, so say so if none is free. |
+| You remove the first effect in a rack. I turn a knob on the second. | Put my change on the effect I meant, which has moved up a slot. |
+
+## What we can match today
+
+This comes from reading the code at 0.27.0. Nothing in a song has a permanent ID, so a match is either a position or a guess from the contents.
+
+| Part | Match by | Where that goes wrong |
+| --- | --- | --- |
+| Tracks | Track number, which never changes. Display order is stored separately. | A new track takes the first unused number. Remove the bass and add a piano, and the piano can have the bass's number. Two people who each add a track usually get the same one. |
+| Patterns | Track and pattern number | Two people can fill the same empty pattern with different music. |
+| Notes | Start and pitch, which are unique within a pattern | A moved note looks like one removed and one added. Calling it a move is a guess. |
+| Effects | Rack slot, then the kind of effect | Removing an effect moves later ones up, and adding a split can move them down. Two of the same kind are hard to tell apart. |
+| Audio clips | Track, sound, and place in the song and in the sound. Not their number in the list. | Splitting a clip makes two that both partly match the old one. |
+| Sounds | The contents of the file | Names and numbers both mislead, as below. |
+| Track names and markers | The text. The song stores each as a number in a list of names. | Two people who each add a name can get the same number for different text. |
+| Bars | Bar number, unless a section was inserted, removed or moved | Look for runs of bars that play the same patterns, and use markers as a hint. Repeated sections can match in several places. |
+
+Two examples where position gives the wrong answer:
+
+- **Sounds.** Opening a song drops the sounds nothing uses and renumbers the rest (`Project.tidy`). Delete the only clip that used the first sound, save, reopen and save again, and every later sound has a new number. Names are no safer: if we each record a take, both can be called `Tune 4.wav`. Compare the files, and rename one when the names clash.
+- **Effects.** A rack has an EQ, then a reverb. You remove the EQ, so the reverb moves into its slot. I turn up the reverb in the old slot. Merging slot by slot puts my change in a slot that is now empty, and my edit is silently lost.
+
+So start cautiously. Combine changes to different tracks. Within a pattern, combine notes if no note was changed in both copies, and show the result. Combine changes to a rack only if both copies still have the same effects in the same slots. Otherwise let the player choose one rack or the other, with its knobs, automation and modulation together. Tempo, key, the buses and the master affect every track, so always show those.
 
 ## Where Git fits
 
-A player could **Save version** with a short note, **Start a variation** on a branch and **Share** it through a Git remote. Another player could fetch the variation, compare it with their work and save a merge that retains both histories. Local comparison and listening should work offline with the sounds on hand.
+Git can supply history, shared starting points and a way to send songs. It can't combine the music, and beginners shouldn't need it. Osso should do the comparing and combining, and work the same without Git.
 
-Osso would interpret changes to the music. Git would supply history, shared ancestors and transport. Two arbitrary songs may have no reliable common ancestor. In that case offer comparison and manual copying, with no guesses about who deleted what.
+**Without Git**, Osso needs to keep the shared start itself. One option is to put a small copy of `song.json` inside the song when the player shares it. It needs an ID, so Osso can tell that two copies began at the same place. Keep any sounds that it uses too, or the shared start can't be played. Two arbitrary songs may have no shared start. In that case offer comparison and manual copying, with no guesses about who deleted what.
+
+**With Git**, the shared start comes from history. Begin with a command that Git can run to merge two songs, and let people keep the Git tools they have. If that proves useful, a player could later **Save version** with a short note, **Start a variation** on a branch and **Share** it from inside Osso. That means handling sign-in, remotes and failed pushes, so it's a much larger job.
+
+Git must never merge `song.json` as text:
+
+- It's saved as one line, so if both copies changed at all, they conflict.
+- Spreading it over many lines would be worse. Git could then merge without a conflict and still get the music wrong, as in the effects example above.
+
+Until Osso has a merge command, a `.gitattributes` file with `song.json -merge` makes Git stop and ask for a choice.
 
 A few details of Osso matter here.
 
-- [Saving and recovery](GUIDE.md#saving-and-recovery) already distinguishes Save, Save As and crash recovery. Keep named versions explicit so recovery snapshots stay out of shared history.
-- A song folder travels with its sounds. Decide how to share large recordings while preserving that portability. Test a fresh checkout on another Mac and report missing sounds before auditioning. Make clear which takes would be uploaded, including any unused audio.
-- The [engine and window](ARCHITECTURE.md) already apply song edits through commands. Explore comparing saved project states and applying accepted changes as one undoable edit. Check sound imports separately because the window manages sound files outside the command stream.
+- [Saving and recovery](GUIDE.md#saving-and-recovery) already distinguishes Save, Save As and crash recovery. Keep named versions explicit so recovery snapshots stay out of shared history. They live in `.recovery` inside the song, so Git has to ignore that folder.
+- A song folder travels with its sounds. Decide how to share large recordings while preserving that portability. Test a fresh checkout on another Mac and report missing sounds before auditioning. Make clear which takes would be uploaded, including any unused audio: a deleted clip's file stays in the song's `audio` folder. Git also keeps every recording ever committed, so a repository only grows.
+- The [engine and window](ARCHITECTURE.md) already apply song edits through commands. Compare saved songs, and write the combined one as a new song. Applying it to the open song as one undoable edit looks neater, but the list of sounds and the master's Audio Unit aren't changed by commands, so undo wouldn't cover them. `edit_all` also skips an edit that doesn't fit and carries on, which could leave half a merge.
+- Opening an older song brings it up to the current format. Do that to all three versions before comparing. If a copy came from a newer Osso, say that an update is needed.
 
 ## Next design pass
 
 Try a paper walkthrough with two local copies of the listening test song. Sketch the arrangement comparison and the reverb choice on a laptop screen. Check whether a musician can find the fill and hear the combined chorus before introducing remote setup.
 
-Questions for the next reviewer, including Claude Code and Codex:
+Questions still open, with where we lean:
 
-1. Which tracks, patterns, notes and clips can we reliably match across two saves today? Find one example where matching by position gives the wrong answer.
-2. Would a two-version view with a way to reveal the shared start leave more room to edit than four visible panes? Try both with the same chorus.
-3. When tempos differ, should switching preserve the beat, restart the passage or play each version at its own tempo from the next bar?
+1. **How well does matching work on real songs?** Take two copies of a song, edit both by hand and write down what changed. Then see whether the rules under [What we can match today](#what-we-can-match-today) find the same list.
+2. **Two versions on screen, or four panes?** We lean towards two, with a way to reveal the shared start. Four piano rolls on a laptop leave little room to edit, and you can only listen to one version at a time. Try both with the same chorus.
+3. **What should switching do when tempos differ?** We lean towards carrying on from the same beat of the same bar, with each version at its own tempo. That keeps your place in the music and lets you hear the tempo change, which is itself one of the differences. Try it against waiting for the next bar.
+4. **Who wants this?** Ask two people to finish a song by sending the folder back and forth, and note where it hurts. That should decide whether combining comes next.
 
 Record decisions here with the example that convinced us. Keep alternatives open until we've tried them.
